@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HISTORYCHESS</title>
+    <meta name="description" content="Explora la historia del ajedrez: juega Ajedrez FIDE vs Stockfish, Senet, Go, Xiangqi, Shogi, Damas, Hnefatafl y más.">
+    <meta name="keywords" content="ajedrez, chess, historia, Stockfish, Senet, Go, Xiangqi, Shogi">
+    <meta name="author" content="Ivsamma">
+    <meta property="og:title" content="HISTORYCHESS - La Historia del Ajedrez Interactiva">
+    <meta property="og:description" content="Juega 9 juegos de mesa históricos y aprende su evolución.">
+    <meta property="og:image" content="logo principal.jpg">
+    <meta name="theme-color" content="#1c1917">
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <!-- Estética tipográfica y reset -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Carga de Ajedrez FIDE Lógica (chess.js) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+    <!-- React 18 + ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel para transformar JSX en el navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- GSAP para animaciones -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+
+<body class="dark">
+
+    <!-- ================= SPLASH SCREEN ================= -->
+    <div id="splash-screen" class="splash-modal active">
+        <!-- Imagen en la parte inferior izquierda -->
+        <img src="logo.png" alt="Logo del creador" class="splash-logo-is" title="logo del creador">
+        <!-- imagen en la parte inferior derecha -->
+        <img src="logo principal.jpg" class="splash-logo-app" alt="Logo de la página" title="Logo de HistoryChess" />
+
+        <div class="splash-content parchment-box splash-expanded">
+            <h1 class="ancient-title" title="Historia del Ajedrez">Historia del Ajedrez</h1>
+            <p class="ancient-subtitle">Explora el origen de los reyes, sabios y guerreros a través del tablero.</p>
+
+            <div class="splash-options">
+                <div class="splash-column" style="align-items: center; text-align: center;">
+                    <h2 class="column-title" title="Viajero">Adéntrate en la Historia</h2>
+                    <p class="column-desc" title="Explora los tableros de antaño.">
+                        Ingresa directamente y descubre cómo evolucionó el juego de reyes a lo largo de los siglos.</p>
+                    <button id="btn-enter-guest" class="btn-rustic btn-gold" style="width: 100%; max-width: 300px; font-size: 1.4rem; padding: 1.2rem;">Entrar al Portal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CONTENEDOR PRINCIPAL ================= -->
+    <div class="main-container hidden" id="main-content">
+
+        <!-- HEADER Y NAVEGACIÓN -->
+        <header class="wood-header relative">
+            <div class="flex items-center gap-4">
+                <img src="logo app.jpg"
+                    class="w-12 h-12 rounded-full border-2 border-[#d4af37] shadow-[0_0_10px_rgba(212,175,55,0.4)] object-cover"
+                    alt="Logo de la página" title="Logo de HistoryChess" />
+                <h2 class="header-logo">HISTORYCHESS</h2>
+                <div class="style-switcher-container" id="style-switcher">
+                    <button id="btn-style-toggle" class="style-toggle-btn" aria-haspopup="true" aria-expanded="false"
+                        title="Cambiar Atmósfera">
+                        Estilo
+                    </button>
+                    <div id="style-dropdown" class="style-menu style-menu-closed" role="menu">
+                        <h4 class="style-menu-title">Cambiar Atmósfera</h4>
+                        <button class="theme-btn" data-theme="old" role="menuitem">
+                            <span class="theme-icon"></span> Antiguo
+                            <span class="theme-check">✓</span>
+                        </button>
+                        <button class="theme-btn" data-theme="future" role="menuitem">
+                            <span class="theme-icon"></span> Futurista
+                            <span class="theme-check">✓</span>
+                        </button>
+                        <button class="theme-btn" data-theme="egyptian" role="menuitem">
+                            <span class="theme-icon"></span> Egipcio
+                            <span class="theme-check">✓</span>
+                        </button>
+                        <button class="theme-btn" data-theme="roman" role="menuitem">
+                            <span class="theme-icon"></span> Romano
+                            <span class="theme-check">✓</span>
+                        </button>
+                        <button class="theme-btn" data-theme="japanese" role="menuitem">
+                            <span class="theme-icon"></span> Japonés
+                            <span class="theme-check">✓</span>
+                        </button>
+                        <button class="theme-btn" data-theme="chinese" role="menuitem">
+                            <span class="theme-icon"></span> Chino
+                            <span class="theme-check">✓</span>
+                        </button>
+                        <button class="theme-btn" data-theme="light" role="menuitem">
+                            <span class="theme-icon"></span> Modo Claro
+                            <span class="theme-check">✓</span>
+                        </button>
+                        <button class="theme-btn" data-theme="dark" role="menuitem">
+                            <span class="theme-icon"></span> Modo Oscuro
+                            <span class="theme-check">✓</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <nav class="tabs-nav">
+                <button class="tab-btn active" data-tab="tab-welcome">Bienvenida</button>
+
+                <button class="tab-btn" data-tab="tab-classic">Ajedrez Clásico</button>
+                <div class="dropdown">
+                    <button class="tab-btn">Ancestros y Variantes </button>
+                    <div class="dropdown-content">
+                        <a href="#" class="tab-btn-sub" data-tab="tab-senet">Senet (Egipto)</a>
+                        <a href="#" class="tab-btn-sub" data-tab="tab-chaturanga">Go (China)</a>
+                        <a href="#" class="tab-btn-sub" data-tab="tab-xiangqi">Xiangqi (China)</a>
+                        <a href="#" class="tab-btn-sub" data-tab="tab-shogi">Shogi (Japón)</a>
+                        <a href="#" class="tab-btn-sub" data-tab="tab-checkers">Damas (FMJD)</a>
+                        <a href="#" class="tab-btn-sub" data-tab="tab-hnefatafl">Hnefatafl (Vikingos)</a>
+                        <a href="#" class="tab-btn-sub" data-tab="tab-molino">Molino (Morris)</a>
+                        <a href="#" class="tab-btn-sub" data-tab="tab-damaschinas">Damas Chinas</a>
+                    </div>
+                </div>
+                <button class="tab-btn" data-tab="tab-evolution">Evolución de Piezas</button>
+            </nav>
+        </header>
+
+        <!-- ================= PESTAÑAS (TABS) ================= -->
+        <main class="content-area">
+
+            <!-- 0. BIENVENIDA -->
+            <div id="tab-welcome" class="tab-panel active parchment-bg">
+                <div class="welcome-container">
+                    <div class="welcome-header">
+                        <h1 class="welcome-title">Bienvenido, Viajero del Tiempo</h1>
+                        <p class="welcome-subtitle">Has llegado a la encrucijada de los juegos de estrategia. Aquí, el
+                            pasado y el futuro se encuentran en el tablero.</p>
+                    </div>
+
+                    <div class="welcome-grid">
+                        <!-- Tarjeta 1: Ajedrez Clásico -->
+                        <div class="welcome-card">
+                            <h2 class="card-title">Ajedrez Clásico</h2>
+                            <p class="card-desc">Enfréntate a la inteligencia artificial más potente o desafía a un
+                                amigo en la versión milenaria del juego.</p>
+                            <button class="card-btn" onclick="switchTab('tab-classic')">Explorar Ajedrez</button>
+                        </div>
+
+                        <!-- Tarjeta 2: Ancestros -->
+                        <div class="welcome-card">
+                            <h2 class="card-title">Ancestros y Variantes</h2>
+                            <p class="card-desc">Viaja a las raíces del ajedrez. Descubre el Senet egipcio, el Go
+                                chino y otras variantes históricas.</p>
+                            <button class="card-btn" onclick="switchTab('tab-senet')">Ver Variantes</button>
+                        </div>
+
+                        <!-- Tarjeta 3: Evolución -->
+                        <div class="welcome-card">
+                            <h2 class="card-title">Evolución de Piezas</h2>
+                            <p class="card-desc">Observa cómo las piezas han cambiado a lo largo de los siglos. Una
+                                lección visual de historia y estrategia.</p>
+                            <button class="card-btn" onclick="switchTab('tab-evolution')">Ver Evolución</button>
+                        </div>
+                    </div>
+
+                    <div class="welcome-footer">
+                        <p class="footer-text">Recuerda: Cada movimiento cuenta una historia.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. AJEDREZ CLÁSICO (FIDE vs STOCKFISH) -->
+            <div id="tab-classic" class="tab-panel hidden parchment-bg">
+                <div class="split-layout">
+                    <div class="board-container">
+                        <div id="fide-board" class="chess-board"></div>
+                    </div>
+                    <div class="panel-sidebar flex flex-col gap-4 w-full md:w-[350px] shrink-0">
+                        <div class="engine-settings bg-stone-800/80 p-4 rounded-xl border border-stone-700 shadow-xl">
+                            <div class="flex justify-between items-center mb-2">
+                                <h4 class="text-stone-300 font-serif uppercase tracking-widest text-xs">Mente del Motor
+                                </h4>
+                                <span id="fide-level-disp" class="text-egyptian-gold font-bold">Nivel 5</span>
+                            </div>
+                            <input type="range" id="fide-level" min="1" max="10" value="5"
+                                class="w-full accent-egyptian-gold cursor-pointer">
+                        </div>
+                        <div id="react-classic-panel"></div>
+                        <div class="game-controls">
+                            <button id="btn-new-fide" class="btn-action">Nueva Partida</button>
+                        </div>
+                        <div class="log-container">
+                            <h4>Bitácora:</h4>
+                            <ul id="fide-log" class="move-log"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. SENET -->
+            <div id="tab-senet" class="tab-panel hidden"
+                style="padding: 0; background: transparent; border: none; box-shadow: none; max-width: 100%;">
+                <div id="react-senet-root"></div>
+            </div>
+
+            <!-- 3. GO  -->
+            <div id="tab-chaturanga" class="tab-panel hidden"
+                style="padding: 0; background: transparent; border: none; box-shadow: none; max-width: 100%;">
+                <div id="react-go-root"></div>
+            </div>
+
+            <!-- 4. XIANGQI -->
+            <div id="tab-xiangqi" class="tab-panel hidden parchment-bg">
+                <div class="split-layout">
+                    <div class="board-container">
+                        <div id="xiangqi-board" class="xiangqi-game-container"></div>
+                    </div>
+                    <div class="panel-sidebar flex flex-col gap-4 w-full md:w-[350px] shrink-0">
+                        <div id="react-xiangqi-panel"></div>
+                        <div class="game-controls">
+                            <button id="btn-new-xiangqi" class="btn-action">Nueva Partida (Xiangqi)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. SHOGI -->
+            <div id="tab-shogi" class="tab-panel hidden parchment-bg">
+                <div class="split-layout">
+                    <div class="board-container">
+                        <div id="shogi-board" class="shogi-game-container"></div>
+                    </div>
+                    <div class="panel-sidebar flex flex-col gap-4 w-full md:w-[350px] shrink-0">
+                        <div id="react-shogi-panel"></div>
+                        <div class="game-controls">
+                            <button id="btn-new-shogi" class="btn-action">Nueva Partida (Shogi)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. DAMAS (FMJD) -->
+            <div id="tab-checkers" class="tab-panel hidden parchment-bg">
+                <div class="split-layout">
+                    <div class="board-container">
+                        <div class="draughts-container">
+                            <div id="draughts-board" class="draughts-board"></div>
+                        </div>
+                    </div>
+                    <div class="panel-sidebar flex flex-col gap-4 w-full md:w-[350px] shrink-0">
+                        <div id="react-checkers-panel"></div>
+                        <div class="game-controls">
+                            <button id="btn-new-draughts" class="btn-action">Nueva Partida (Damas)</button>
+                        </div>
+                        <h4 id="draughts-turn-indicator"
+                            style="margin-top:20px; color: var(--color-maroon); text-align:center;">Turno: Blancas ⬜
+                        </h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. HNEFATAFL -->
+            <div id="tab-hnefatafl" class="tab-panel hidden parchment-bg">
+                <div class="split-layout">
+                    <div class="board-container">
+                        <div id="hnefatafl-board" class="hnefatafl-game-container"></div>
+                    </div>
+                    <div class="panel-sidebar flex flex-col gap-4 w-full md:w-[350px] shrink-0">
+                        <div id="react-hnefatafl-panel"></div>
+                        <div class="game-controls">
+                            <button id="btn-new-hnefatafl" class="btn-action">Nueva Partida (Hnefatafl)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. MOLINO (Nine Men's Morris) -->
+            <div id="tab-molino" class="tab-panel hidden parchment-bg">
+                <div class="split-layout">
+                    <div class="board-container">
+                        <div id="molino-board" class="molino-game-container"></div>
+                    </div>
+                    <div class="panel-sidebar flex flex-col gap-4 w-full md:w-[350px] shrink-0">
+                        <div id="react-molino-panel"></div>
+                        <div class="game-controls">
+                            <button id="btn-new-molino" class="btn-action">Nueva Partida (Molino)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. DAMAS CHINAS -->
+            <div id="tab-damaschinas" class="tab-panel hidden parchment-bg">
+                <div class="split-layout">
+                    <div class="board-container">
+                        <div id="damaschinas-board" class="dch-game-container"></div>
+                    </div>
+                    <div class="panel-sidebar flex flex-col gap-4 w-full md:w-[350px] shrink-0">
+                        <div id="react-damaschinas-panel"></div>
+                        <div class="game-controls">
+                            <button id="btn-new-damaschinas" class="btn-action">Nueva Partida (Damas Chinas)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. EVOLUCIÓN DIDÁCTICA -->
+            <div id="tab-evolution" class="tab-panel hidden parchment-bg">
+                <div class="evolution-gallery">
+                    <h2 class="section-title">La Metamorfosis de la Guerra</h2>
+                    <div class="timeline">
+                        <div class="time-card animate-card">
+                            <div class="icon">♗</div>
+                            <h4 class="card-title">El obispo: Alfil</h4>
+                            <p class="card-text">Del torpe salto hindú del Gaja, evolucionó en Europa al Obispo, ganando
+                                el control absoluto y fulminante de las diagonales.</p>
+                            <button class="btn-read-more" data-piece="bishop">Ver más</button>
+                        </div>
+                        <div class="time-card animate-card">
+                            <div class="icon">♕</div>
+                            <h4 class="card-title">El visir: Reina</h4>
+                            <p class="card-text">Pasó de ser un consejero masculino débil a encarnar la fuerza de las
+                                grandes monarcas del Renacimiento como el poder absoluto.</p>
+                            <button class="btn-read-more" data-piece="queen">Ver más</button>
+                        </div>
+                        <div class="time-card animate-card">
+                            <div class="icon">♖</div>
+                            <h4 class="card-title">El Elefante: Torre</h4>
+                            <p class="card-text">El heroico carro alado persa se transformó, por error semántico, en un
+                                sólido baluarte defensivo en la Europa medieval.</p>
+                            <button class="btn-read-more" data-piece="rook">Ver más</button>
+                        </div>
+                        <div class="time-card animate-card">
+                            <div class="icon">♙</div>
+                            <h4 class="card-title">El Soldado: El Peón</h4>
+                            <p class="card-text">La infantería del tablero. Desde el humilde Padati hindú hasta el peón
+                                moderno, guarda consigo el sueño de ser coronado Rey.</p>
+                            <button class="btn-read-more" data-piece="pawn">Ver más</button>
+                        </div>
+                        <div class="time-card animate-card">
+                            <div class="icon">♘</div>
+                            <h4 class="card-title">El Caballero y su "L"</h4>
+                            <p class="card-text">El único guerrero que salta obstáculos. Su movimiento en "L" es la
+                                única regla que no ha cambiado en 15 siglos de historia.</p>
+                            <button class="btn-read-more" data-piece="knight">Ver más</button>
+                        </div>
+                        <div class="time-card animate-card">
+                            <div class="icon">♔</div>
+                            <h4 class="card-title">La Importancia del Rey</h4>
+                            <p class="card-text">Del Rajá al Shah, el Rey es el centro del universo del ajedrez. Su
+                                captura es el fin de la guerra: todo combate se libra en su nombre.</p>
+                            <button class="btn-read-more" data-piece="king">Ver más</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ================= MODAL DETALLE PIEZA ================= -->
+    <div id="piece-modal" class="piece-modal-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="piece-modal-title">
+        <div class="piece-modal-content parchment-bg">
+            <button id="piece-modal-close" class="piece-modal-close" aria-label="Cerrar">&times;</button>
+            <h3 id="piece-modal-title" class="piece-modal-title">Título</h3>
+            <div class="piece-modal-body">
+                <!-- IZQUIERDA: Tablero demo -->
+                <div class="piece-modal-board-wrap">
+                    <p class="board-label">Ejemplo de movimiento</p>
+                    <div id="piece-demo-board" class="piece-demo-board chess-board"></div>
+                </div>
+                <!-- DERECHA: Contexto extendido -->
+                <div class="piece-modal-context rustic-panel">
+                    <h4 class="piece-modal-context-title">Contexto Histórico</h4>
+                    <p id="piece-modal-context-text" class="info-text"></p>
+                    <hr class="divider-sepia">
+                    <h4 class="piece-modal-context-title">Movimiento</h4>
+                    <p id="piece-modal-move-text" class="info-text"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carga del Motor Vanilla y el UI React -->
+    <script type="module" src="src/app.js"></script>
+    <script type="text/babel" src="src/estile juegos.jsx"></script>
+</body>
+
+</html>
